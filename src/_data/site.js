@@ -32,9 +32,9 @@ module.exports = {
         { key: "photos",     label: "Photos",     url: "/photos/",
           lead: "Sim racing screenshots and photography." },
         { key: "sim-racing", label: "Sim racing", url: "/sim-racing/",
-          lead: "The iRacing schedule for 2026 Season 4, week by week." },
+          lead: "The iRacing schedule for 2027 Season 1, week by week." },
     ],
 
     // Current iRacing season file in src/data/iracing/
-    iracingSeason: "2026S4",
+    iracingSeason: "2027S1",
 };

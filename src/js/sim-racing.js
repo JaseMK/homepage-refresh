@@ -16,12 +16,11 @@
 
     // Season-agnostic series keys (see seriesKey) so picks survive a new season
     const DEFAULT_SERIES = [
-        'gt4-falken-tyre-challenge',
         'gte-sprint-series',
-        'imsa-iracing-series-fixed-by-go-fast',
-        'clio-cup',
-        'caterham-academy-challenge',
-        'caterham-420r-cup',
+        'proto-gt-challenge',
+        'gt4-falken-tyre-challenge',
+        'imsa-michelin-pilot-challenge',
+        'imsa-sportscar-endurance-challenge',
     ];
 
     // Optional details, toggled from the settings panel
@@ -32,7 +31,7 @@
         { key: 'licence',  label: 'Licence class',    on: true },
         { key: 'cadence',  label: 'Race times' },
         { key: 'temp',     label: 'Temperature' },
-        { key: 'rain',     label: 'Rain chance' },
+        { key: 'rain',     label: 'Rain' },
         { key: 'tod',      label: 'Time of day' },
         { key: 'start',    label: 'Start type' },
         { key: 'cautions', label: 'Cautions' },
@@ -175,11 +174,26 @@
         return Array.from(groups, function (e) { return { parts: e[0], codes: e[1] }; });
     }
 
+    // Rain as the schedule prints it: a forecast from 2027 S1 (see
+    // scripts/slim-iracing-schedule.js), a percentage in earlier seasons.
+    // Short form for grid cells and cards, long form for the popover.
+    function rainText(w, long) {
+        const f = w.rain_forecast;
+        if (f && f.kind === 'dry')    return long ? 'None, all races dry' : 'Dry';
+        if (f && f.kind === 'chance') return long ? f.percent + '% (' + f.before + '% before the session)' : 'Rain ' + f.percent + '%';
+        if (f && f.kind === 'possible') {
+            const range = f.min != null ? f.min + '–' + f.max + '%' : '';
+            return long ? 'Possible' + (range ? ', ' + range + ' chance' : '') : 'Rain possible' + (range ? ' (' + range + ')' : '');
+        }
+        if (w.rain_chance_percent != null) return long ? w.rain_chance_percent + '%' : 'Rain ' + w.rain_chance_percent + '%';
+        return long ? 'None' : '';
+    }
+
     // Toggleable per-week details, for grid cells and cards
     function weekExtras(w, attrs) {
         const out = [];
         if (attrs.temp && w.weather && w.weather.temp_c != null) out.push(w.weather.temp_c + '°C');
-        if (attrs.rain && w.rain_chance_percent != null)         out.push('Rain ' + w.rain_chance_percent + '%');
+        if (attrs.rain && rainText(w, false))                    out.push(rainText(w, false));
         if (attrs.tod && w.session && w.session.simulated_time)  out.push('Sim ' + simTime(w.session));
         if (attrs.start && w.start_type)                         out.push(w.start_type + ' start');
         if (attrs.cautions && w.cautions)                        out.push(CAUTIONS[w.cautions] || w.cautions);
@@ -199,14 +213,19 @@
     function defaultSettings() {
         const attrs = {};
         ATTRS.forEach(function (a) { attrs[a.key] = !!a.on; });
-        return { series: DEFAULT_SERIES.slice(), attrs: attrs };
+        return { series: DEFAULT_SERIES.slice(), customSeries: false, attrs: attrs };
     }
 
     function loadSettings() {
         const settings = defaultSettings();
         try {
             const stored = JSON.parse(localStorage.getItem(STORE_KEY));
-            if (stored && Array.isArray(stored.series)) settings.series = stored.series;
+            // Stored series only win once someone has picked their own, so a
+            // change to DEFAULT_SERIES reaches everyone else
+            if (stored && stored.customSeries && Array.isArray(stored.series)) {
+                settings.series = stored.series;
+                settings.customSeries = true;
+            }
             if (stored && stored.attrs) Object.assign(settings.attrs, stored.attrs);
         } catch (e) { /* storage unavailable — defaults it is */ }
         return settings;
@@ -436,7 +455,7 @@
         const rows = [
             ['Length',     fmtLength(w.race_length)],
             ['Weather',    w.weather && w.weather.temp_c != null ? w.weather.temp_c + '°C / ' + w.weather.temp_f + '°F' : ''],
-            ['Rain',       w.rain_chance_percent != null ? w.rain_chance_percent + '%' : 'None'],
+            ['Rain',       rainText(w, true)],
             ['Sim time',   w.session && w.session.simulated_time ? simTime(w.session) : ''],
             ['Start',      w.start_type],
             ['Cautions',   CAUTIONS[w.cautions] || w.cautions],
@@ -594,6 +613,7 @@
                 const key = t.dataset.series;
                 settings.series = settings.series.filter(function (k) { return k !== key; });
                 if (t.checked) settings.series.push(key);
+                settings.customSeries = true;
             } else {
                 return;
             }

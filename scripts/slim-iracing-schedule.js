@@ -7,11 +7,34 @@
  * roughly halves the payload.
  *
  * Usage:
- *   node scripts/slim-iracing-schedule.js <path/to/schedule.json> src/data/iracing/2026S4.json
+ *   node scripts/slim-iracing-schedule.js <path/to/schedule.json> src/data/iracing/2027S1.json
  */
 const fs = require('fs');
 
 const DROP_KEYS = new Set(['raw', 'settings_raw', 'cars_raw', 'page', 'unparsed']);
+
+// From 2027 S1 the PDF describes rain as a forecast ("All dry events",
+// "Rain possible", "Rain chance 32% (14% before session)") instead of a
+// single percentage. Parser schema 1.0 leaves that wording in `unparsed`,
+// which is dropped below, so turn it into `rain_forecast` first.
+const FORECAST = [
+    [/^All dry events$/, () => ({ kind: 'dry' })],
+    [/^Rain possible$/, () => ({ kind: 'possible' })],
+    [/^Rain possible \(chances between (\d+)% and (\d+)%\)$/,
+        (m) => ({ kind: 'possible', min: Number(m[1]), max: Number(m[2]) })],
+    [/^Rain chance (\d+)% \((\d+)% before session\)$/,
+        (m) => ({ kind: 'chance', percent: Number(m[1]), before: Number(m[2]) })],
+];
+
+function addForecast(week) {
+    const rest = [];
+    for (const token of week.unparsed || []) {
+        const rule = FORECAST.find(([re]) => re.test(token));
+        if (rule) week.rain_forecast = rule[1](token.match(rule[0]));
+        else rest.push(token);
+    }
+    week.unparsed = rest;
+}
 
 function slim(value) {
     if (Array.isArray(value)) return value.map(slim);
@@ -32,8 +55,15 @@ if (!src || !dest) {
 }
 
 const data = JSON.parse(fs.readFileSync(src, 'utf8'));
-const unparsed = data.series.reduce((n, s) => n + s.weeks.reduce((m, w) => m + (w.unparsed || []).length, 0), 0);
-if (unparsed) console.warn(`Warning: ${unparsed} unparsed settings tokens — the parser may need updating.`);
+data.series.forEach((s) => s.weeks.forEach(addForecast));
+
+const leftover = new Map();
+data.series.forEach((s) => s.weeks.forEach((w) =>
+    w.unparsed.forEach((t) => leftover.set(t, (leftover.get(t) || 0) + 1))));
+if (leftover.size) {
+    console.warn('Warning: settings wording neither the parser nor this script understands (dropped):');
+    leftover.forEach((n, t) => console.warn(`  ${n}x ${t}`));
+}
 
 const json = JSON.stringify(slim(data));
 fs.writeFileSync(dest, json);
