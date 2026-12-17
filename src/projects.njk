@@ -1,6 +1,6 @@
 ---
 layout: page.njk
-title: Projects
+title: Personal Projects
 navItem: projects
 ---
 {%- macro projectRow(item) -%}
@@ -8,6 +8,7 @@ navItem: projects
     <div>
         <h3 class="row-title">{% if item.url and item.url != '#' %}<a href="{{ item.url }}" rel="noopener">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
         <p class="row-text">{{ item.description }}</p>
+        {% if item.repo %}<p class="row-links"><a class="text-link" href="{{ item.repo }}" rel="noopener">Source on GitHub</a></p>{% endif %}
     </div>
     <div class="row-meta">
         <span class="status{% if item.status == 'live' %} status--live{% endif %}">{{ item.status | capitalize }}</span>

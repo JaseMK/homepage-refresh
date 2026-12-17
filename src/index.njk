@@ -35,9 +35,10 @@ pageCSS: /css/home.css
                 <p class="band-lead">{{ projects.lead }}</p>
             </div>
             <ul class="band-list">
-                {% for p in personal_projects %}
+                {# The first three only, so all four strips fit on a laptop screen #}
+                {% for p in personal_projects %}{% if loop.index <= 3 %}
                 <li><span class="band-item">{{ p.name }}</span><span class="band-meta">{{ p.status | capitalize }}, {{ p.year }}</span></li>
-                {% endfor %}
+                {% endif %}{% endfor %}
             </ul>
         </section>
 

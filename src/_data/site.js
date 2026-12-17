@@ -24,9 +24,9 @@ module.exports = {
     // colour set in tokens.css; `lead` is reused on the home page and the
     // section's own page head.
     sections: [
-        { key: "projects",   label: "Projects",   url: "/projects/",
+        { key: "projects",   label: "Personal Projects", url: "/projects/",
           lead: "Personal software, experiments and physical builds." },
-        { key: "work",       label: "Work",       url: "/work/",
+        { key: "work",       label: "Work Projects", url: "/work/",
           lead: "Tools and applications, research projects and publications." },
         { key: "photos",     label: "Photos",     url: "/photos/",
           lead: "Sim racing screenshots and photography." },

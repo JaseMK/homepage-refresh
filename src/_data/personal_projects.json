@@ -1,5 +1,26 @@
 [
   {
+    "id": "proj-sw-diptych",
+    "type": "software",
+    "name": "Diptych",
+    "description": "A small, native macOS app for reading and lightly editing Markdown files: raw Markdown on the left, the rendered preview on the right. Tabs, an outline and files sidebar, preview styles, and export to HTML or PDF.",
+    "stack": "Swift, macOS",
+    "url": "https://jasemk.github.io/diptych/",
+    "repo": "https://github.com/JaseMK/diptych",
+    "status": "live",
+    "year": 2026
+  },
+  {
+    "id": "proj-sw-gridtalk",
+    "type": "software",
+    "name": "GridTalk",
+    "description": "An in-game overlay for Assetto Corsa that shows who is in your TeamSpeak channel and lights up whoever is talking. Works with TeamSpeak 3, 5 and 6, over your own PC only.",
+    "stack": "Python, C, Windows",
+    "url": "https://github.com/JaseMK/AC-GridTalk",
+    "status": "live",
+    "year": 2026
+  },
+  {
     "id": "proj-sw-01",
     "type": "software",
     "name": "PlaceholderProjectOne",

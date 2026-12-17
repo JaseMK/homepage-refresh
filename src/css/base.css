@@ -236,6 +236,11 @@ ul { list-style: none; }
     text-wrap: pretty;
 }
 
+.row-links {
+    margin-top: 6px;
+    font-size: 15px;
+}
+
 .row-meta {
     font-size: 14px;
     color: var(--ink-soft);
@@ -258,14 +263,14 @@ ul { list-style: none; }
     vertical-align: 0.08em;
 }
 
-/* Four sections fit on one line on a phone: no menu button needed */
+/* On a phone the four sections sit two by two: no menu button needed */
 @media (max-width: 560px) {
     .site-header { padding-block: 12px; }
     .nav { flex: 1; }
     .nav ul {
-        justify-content: space-between;
-        flex-wrap: nowrap;
-        gap: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 12px;
         margin-inline: -7px;
     }
     .nav a {
