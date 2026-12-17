@@ -11,9 +11,8 @@ module.exports = {
     description: "Research software engineer in Milton Keynes, UK",
     currentYear: new Date().getFullYear(),
 
-    // Contact and profiles, in the order they appear on the home page
+    // Profiles, in the order they appear on the home page
     links: [
-        { label: "Email",     url: "mailto:jase@jasoncarvalho.com" },
         { label: "GitHub",    url: "https://github.com/jasemk" },
         { label: "YouTube",   url: "https://youtube.com/@JaseMK2001" },
         { label: "Instagram", url: "https://instagram.com/jase_mk/" },

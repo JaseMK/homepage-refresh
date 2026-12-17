@@ -58,7 +58,7 @@
     <div class="wrap footer-inner">
         <span>© {{ site.currentYear }} {{ site.author }}</span>
         <ul class="footer-links">
-            {% for l in site.links %}{% if l.label == 'Email' or l.label == 'GitHub' %}
+            {% for l in site.links %}{% if l.label == 'GitHub' %}
             <li><a href="{{ l.url }}"{% if l.url.startsWith('http') %} rel="noopener"{% endif %}>{{ l.label }}</a></li>
             {% endif %}{% endfor %}
         </ul>
