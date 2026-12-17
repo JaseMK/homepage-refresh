@@ -1,5 +1,6 @@
 /**
- * sim-racing.js — iRacing season explorer + screenshot lightbox
+ * sim-racing.js — iRacing season explorer + screenshot lightbox (lightbox only
+ * runs if the hidden screenshots section is restored)
  *
  * The page fetches one parsed season (see scripts/slim-iracing-schedule.js),
  * holds it in memory and re-renders the "this week" cards and season grid
@@ -15,12 +16,11 @@
 
     // Season-agnostic series keys (see seriesKey) so picks survive a new season
     const DEFAULT_SERIES = [
-        'gt4-falken-tyre-challenge',
         'gte-sprint-series',
-        'imsa-iracing-series-fixed-by-go-fast',
-        'clio-cup',
-        'caterham-academy-challenge',
-        'caterham-420r-cup',
+        'proto-gt-challenge',
+        'gt4-falken-tyre-challenge',
+        'imsa-michelin-pilot-challenge',
+        'imsa-sportscar-endurance-challenge',
     ];
 
     // Optional details, toggled from the settings panel
@@ -31,7 +31,7 @@
         { key: 'licence',  label: 'Licence class',    on: true },
         { key: 'cadence',  label: 'Race times' },
         { key: 'temp',     label: 'Temperature' },
-        { key: 'rain',     label: 'Rain chance' },
+        { key: 'rain',     label: 'Rain' },
         { key: 'tod',      label: 'Time of day' },
         { key: 'start',    label: 'Start type' },
         { key: 'cautions', label: 'Cautions' },
@@ -138,7 +138,7 @@
     function licenceText(g) {
         if (g === 'R') return 'Rookie';
         const below = LICENCE_ORDER[LICENCE_ORDER.indexOf(g) - 1];
-        return 'Class ' + g + ' · also open to ' + (below === 'R' ? 'Rookie' : 'Class ' + below) + ' at 4.0 SR';
+        return 'Class ' + g + ', also open to ' + (below === 'R' ? 'Rookie' : 'Class ' + below) + ' at 4.0 SR';
     }
 
     function licBadge(s, attrs) {
@@ -174,11 +174,26 @@
         return Array.from(groups, function (e) { return { parts: e[0], codes: e[1] }; });
     }
 
+    // Rain as the schedule prints it: a forecast from 2027 S1 (see
+    // scripts/slim-iracing-schedule.js), a percentage in earlier seasons.
+    // Short form for grid cells and cards, long form for the popover.
+    function rainText(w, long) {
+        const f = w.rain_forecast;
+        if (f && f.kind === 'dry')    return long ? 'None, all races dry' : 'Dry';
+        if (f && f.kind === 'chance') return long ? f.percent + '% (' + f.before + '% before the session)' : 'Rain ' + f.percent + '%';
+        if (f && f.kind === 'possible') {
+            const range = f.min != null ? f.min + '–' + f.max + '%' : '';
+            return long ? 'Possible' + (range ? ', ' + range + ' chance' : '') : 'Rain possible' + (range ? ' (' + range + ')' : '');
+        }
+        if (w.rain_chance_percent != null) return long ? w.rain_chance_percent + '%' : 'Rain ' + w.rain_chance_percent + '%';
+        return long ? 'None' : '';
+    }
+
     // Toggleable per-week details, for grid cells and cards
     function weekExtras(w, attrs) {
         const out = [];
         if (attrs.temp && w.weather && w.weather.temp_c != null) out.push(w.weather.temp_c + '°C');
-        if (attrs.rain && w.rain_chance_percent != null)         out.push('Rain ' + w.rain_chance_percent + '%');
+        if (attrs.rain && rainText(w, false))                    out.push(rainText(w, false));
         if (attrs.tod && w.session && w.session.simulated_time)  out.push('Sim ' + simTime(w.session));
         if (attrs.start && w.start_type)                         out.push(w.start_type + ' start');
         if (attrs.cautions && w.cautions)                        out.push(CAUTIONS[w.cautions] || w.cautions);
@@ -198,14 +213,19 @@
     function defaultSettings() {
         const attrs = {};
         ATTRS.forEach(function (a) { attrs[a.key] = !!a.on; });
-        return { series: DEFAULT_SERIES.slice(), attrs: attrs };
+        return { series: DEFAULT_SERIES.slice(), customSeries: false, attrs: attrs };
     }
 
     function loadSettings() {
         const settings = defaultSettings();
         try {
             const stored = JSON.parse(localStorage.getItem(STORE_KEY));
-            if (stored && Array.isArray(stored.series)) settings.series = stored.series;
+            // Stored series only win once someone has picked their own, so a
+            // change to DEFAULT_SERIES reaches everyone else
+            if (stored && stored.customSeries && Array.isArray(stored.series)) {
+                settings.series = stored.series;
+                settings.customSeries = true;
+            }
             if (stored && stored.attrs) Object.assign(settings.attrs, stored.attrs);
         } catch (e) { /* storage unavailable — defaults it is */ }
         return settings;
@@ -282,16 +302,29 @@
     /*  RENDER — this week                                                  */
     /* ------------------------------------------------------------------ */
 
+    // Columns for the "this week" tiles on wide screens: the count of 3–5
+    // that leaves the fewest gaps in the last row (6 → 3 + 3, 8 → 4 + 4).
+    // Up to four series sit in one row.
+    function tileColumns(n) {
+        if (n <= 4) return 4;
+        let best = 4, bestGap = Infinity;
+        [4, 3, 5].forEach(function (c) {
+            const gap = (c - n % c) % c;
+            if (gap < bestGap) { best = c; bestGap = gap; }
+        });
+        return best;
+    }
+
     function renderNow(season, selected, rows, today, attrs) {
         const current = rows.find(function (r) { return r.status === 'current'; });
         let label, dates = '';
         if (today < season.start) {
             const days = daysBetween(today, season.start);
             label = 'Up next';
-            dates = 'Season starts ' + fmtDay(season.start) + ' · ' + (days === 1 ? 'tomorrow' : 'in ' + plural(days, 'day'));
+            dates = 'Season starts ' + fmtDay(season.start) + ', ' + (days === 1 ? 'tomorrow' : 'in ' + plural(days, 'day'));
         } else if (current) {
             label = 'This week';
-            dates = 'Week ' + (rows.indexOf(current) + 1) + ' · ' + fmtRange(current.start, current.end);
+            dates = 'Week ' + (rows.indexOf(current) + 1) + ', ' + fmtRange(current.start, current.end);
         } else {
             label = 'Season complete';
         }
@@ -304,7 +337,7 @@
         return '<div class="sched-now">'
             + '<div class="now-head"><span class="now-label">' + label + '</span>'
             + (dates ? '<span class="now-dates">' + dates + '</span>' : '') + '</div>'
-            + '<div class="now-cards">' + cards + '</div>'
+            + '<div class="now-cards" style="--cols:' + tileColumns(selected.length) + '">' + cards + '</div>'
             + '</div>';
     }
 
@@ -323,11 +356,11 @@
             + '<div class="nc-track">' + esc(trackName(w.track)) + '</div>'
             + (layout ? '<div class="nc-layout">' + esc(layout) + '</div>' : '')
             + (attrs.length ? '<div class="nc-length">' + esc(fmtLength(w.race_length)) + '</div>' : '')
-            + (extras.length ? '<div class="nc-meta">' + extras.map(esc).join(' · ') + '</div>' : '')
+            + (extras.length ? '<div class="nc-meta">' + extras.map(esc).join(', ') + '</div>' : '')
             + (attrs.cadence ? '<div class="nc-meta">' + esc(s.schedule_text) + '</div>' : '')
             + (attrs.cars ? '<div class="nc-cars">' + esc(carsBrief(seriesCars(s, w), 4)) + '</div>' : '')
-            + '<div class="nc-foot">Wk ' + w.week + ' of ' + s.week_count
-            + (note ? ' · <span class="nc-note">' + note + '</span>' : '') + '</div>'
+            + '<div class="nc-foot">Week ' + w.week + ' of ' + s.week_count
+            + (note ? '<span class="nc-note">' + note + '</span>' : '') + '</div>'
             + '</article>';
     }
 
@@ -342,7 +375,7 @@
             + (layout ? '<span class="wk-layout">' + esc(layout) + '</span>' : '')
             + (attrs.length ? '<span class="wk-length">' + esc(fmtLength(w.race_length)) + '</span>' : '')
             + (w.start_date !== rowStart ? '<span class="wk-from">From ' + fmtDay(w.start_date) + '</span>' : '')
-            + (extras.length ? '<span class="wk-meta">' + extras.map(esc).join(' · ') + '</span>' : '');
+            + (extras.length ? '<span class="wk-meta">' + extras.map(esc).join(', ') + '</span>' : '');
     }
 
     function seriesHeader(s, attrs) {
@@ -369,14 +402,14 @@
                     : '<td class="td-empty">—</td>';
             }).join('');
             return '<tr class="week-' + r.status + '">'
-                + '<td class="td-week">' + String(i + 1).padStart(2, '0') + '</td>'
+                + '<td class="td-week">' + (i + 1) + '</td>'
                 + '<td class="td-date">' + fmtShort(r.start) + rowFlag(r) + '</td>'
                 + cells + '</tr>';
         }).join('');
 
         return '<div class="sched-grid"><div class="schedule-scroll">'
             + '<table class="schedule-table">'
-            + '<thead><tr><th class="th-week" scope="col">Wk</th><th class="th-date" scope="col">Week of</th>' + head + '</tr></thead>'
+            + '<thead><tr><th class="th-week" scope="col">Week</th><th class="th-date" scope="col">Week of</th>' + head + '</tr></thead>'
             + '<tbody>' + body + '</tbody>'
             + '</table></div></div>';
     }
@@ -391,7 +424,7 @@
                     + '<span class="sl-body">' + weekBody(w, attrs, r.start) + '</span></li>';
             }).join('');
             return '<section class="sl-week week-' + r.status + '">'
-                + '<div class="sl-head"><span class="sl-num">Wk ' + String(i + 1).padStart(2, '0') + '</span>'
+                + '<div class="sl-head"><span class="sl-num">Week ' + (i + 1) + '</span>'
                 + '<span class="sl-dates">' + fmtRange(r.start, r.end) + '</span>' + rowFlag(r) + '</div>'
                 + (items ? '<ul class="sl-items">' + items + '</ul>' : '<p class="sl-none">No races</p>')
                 + '</section>';
@@ -404,7 +437,7 @@
         const selected = app.settings.series.map(function (k) { return season.byKey[k]; }).filter(Boolean);
 
         if (!selected.length) {
-            view.innerHTML = '<p class="sched-empty">No series selected — open <strong>Customise</strong> to pick some.</p>';
+            view.innerHTML = '<p class="sched-empty">No series selected. Open <strong>Customise</strong> to pick some.</p>';
             return;
         }
 
@@ -422,7 +455,7 @@
         const rows = [
             ['Length',     fmtLength(w.race_length)],
             ['Weather',    w.weather && w.weather.temp_c != null ? w.weather.temp_c + '°C / ' + w.weather.temp_f + '°F' : ''],
-            ['Rain',       w.rain_chance_percent != null ? w.rain_chance_percent + '%' : 'None'],
+            ['Rain',       rainText(w, true)],
             ['Sim time',   w.session && w.session.simulated_time ? simTime(w.session) : ''],
             ['Start',      w.start_type],
             ['Cautions',   CAUTIONS[w.cautions] || w.cautions],
@@ -438,7 +471,7 @@
         }
 
         return '<div class="pop-series">' + licBadge(s, { licence: true })
-            + '<span>' + esc(shortName(s.name)) + ' · Wk ' + w.week + ' of ' + s.week_count + '</span></div>'
+            + '<span>' + esc(shortName(s.name)) + ', week ' + w.week + ' of ' + s.week_count + '</span></div>'
             + '<div class="pop-track">' + esc(w.track.full_name) + '</div>'
             + '<div class="pop-dates">' + fmtDay(w.start_date) + ' – ' + fmtDay(w.end_date) + '</div>'
             + '<div class="pop-divider"></div>'
@@ -569,7 +602,7 @@
         function syncSummary() {
             const n     = settings.series.filter(function (k) { return season.byKey[k]; }).length;
             const shown = ATTRS.filter(function (a) { return settings.attrs[a.key]; }).length;
-            summary.textContent = plural(n, 'series', 'series') + ' · ' + plural(shown, 'detail') + ' shown';
+            summary.textContent = plural(n, 'series', 'series') + ', ' + plural(shown, 'detail') + ' shown';
         }
 
         host.addEventListener('change', function (e) {
@@ -580,6 +613,7 @@
                 const key = t.dataset.series;
                 settings.series = settings.series.filter(function (k) { return k !== key; });
                 if (t.checked) settings.series.push(key);
+                settings.customSeries = true;
             } else {
                 return;
             }
@@ -654,7 +688,7 @@
             .then(function (data) { startSchedule(root, data); })
             .catch(function (err) {
                 console.error('Failed to load iRacing schedule:', err);
-                root.innerHTML = '<p class="schedule-loading">Couldn’t load the schedule.</p>';
+                root.innerHTML = '<p class="schedule-loading">The schedule didn’t load. Refresh the page to try again.</p>';
             });
     }
 
