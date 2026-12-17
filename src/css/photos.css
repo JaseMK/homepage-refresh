@@ -1,54 +1,106 @@
 /* ============================================================
-   PHOTOS PAGE
+   Photos — two-up gallery with captions, and the lightbox
    ============================================================ */
-.photo-grid {
+.gallery {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 24px;
 }
 
-.photo-item {
-    border: 1px solid var(--border);
-    background: none;
-    cursor: pointer;
-    padding: 0;
-    line-height: 0;
-    transition: border-color 0.15s;
-}
-
-.photo-item:hover { border-color: #b0bde0; }
-
-.photo-item img {
-    width: 100%;
-    aspect-ratio: 16/9;
-    object-fit: cover;
+.photo {
     display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--rule);
+    cursor: zoom-in;
 }
 
-/* External gallery link — reuse work.css .ext-row pattern */
-.ext-row {
+.photo img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: opacity 140ms;
+}
+
+.photo:hover img { opacity: 0.9; }
+
+figcaption {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--ink-soft);
+}
+
+.gallery-more {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 3px solid var(--sec);
+}
+
+@media (max-width: 640px) {
+    .gallery { grid-template-columns: 1fr; gap: 28px; }
+}
+
+/* ---- Lightbox ---- */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 0.8rem 0;
-    border-bottom: 1px solid var(--border);
-    text-decoration: none;
-    color: var(--text);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    /* Hide only after the fade out... */
+    transition: opacity 180ms ease, visibility 0s 180ms;
 }
 
-.ext-row:hover .ext-name { color: var(--blue); }
-
-.ext-name {
-    font-size: 0.75rem;
-    font-weight: 500;
-    transition: color 0.15s;
+.lightbox.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    /* ...but show at once, so the close button can take focus */
+    transition: opacity 180ms ease, visibility 0s;
 }
 
-.ext-url {
-    font-size: 0.65rem;
-    color: var(--dim);
+.lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(35 39 45 / 0.9);
 }
 
-@media (max-width: 600px) {
-    .photo-grid { grid-template-columns: 1fr; }
+.lightbox-frame {
+    position: relative;
+    max-width: min(1400px, 100%);
+}
+
+.lightbox-img {
+    max-width: 100%;
+    max-height: calc(100vh - 120px);
+    border-radius: 4px;
+}
+
+.lightbox-caption {
+    margin-top: 12px;
+    color: var(--paper);
+    text-align: center;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
 }

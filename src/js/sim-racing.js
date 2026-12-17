@@ -1,5 +1,6 @@
 /**
- * sim-racing.js — iRacing season explorer + screenshot lightbox
+ * sim-racing.js — iRacing season explorer + screenshot lightbox (lightbox only
+ * runs if the hidden screenshots section is restored)
  *
  * The page fetches one parsed season (see scripts/slim-iracing-schedule.js),
  * holds it in memory and re-renders the "this week" cards and season grid
@@ -138,7 +139,7 @@
     function licenceText(g) {
         if (g === 'R') return 'Rookie';
         const below = LICENCE_ORDER[LICENCE_ORDER.indexOf(g) - 1];
-        return 'Class ' + g + ' · also open to ' + (below === 'R' ? 'Rookie' : 'Class ' + below) + ' at 4.0 SR';
+        return 'Class ' + g + ', also open to ' + (below === 'R' ? 'Rookie' : 'Class ' + below) + ' at 4.0 SR';
     }
 
     function licBadge(s, attrs) {
@@ -288,10 +289,10 @@
         if (today < season.start) {
             const days = daysBetween(today, season.start);
             label = 'Up next';
-            dates = 'Season starts ' + fmtDay(season.start) + ' · ' + (days === 1 ? 'tomorrow' : 'in ' + plural(days, 'day'));
+            dates = 'Season starts ' + fmtDay(season.start) + ', ' + (days === 1 ? 'tomorrow' : 'in ' + plural(days, 'day'));
         } else if (current) {
             label = 'This week';
-            dates = 'Week ' + (rows.indexOf(current) + 1) + ' · ' + fmtRange(current.start, current.end);
+            dates = 'Week ' + (rows.indexOf(current) + 1) + ', ' + fmtRange(current.start, current.end);
         } else {
             label = 'Season complete';
         }
@@ -323,11 +324,11 @@
             + '<div class="nc-track">' + esc(trackName(w.track)) + '</div>'
             + (layout ? '<div class="nc-layout">' + esc(layout) + '</div>' : '')
             + (attrs.length ? '<div class="nc-length">' + esc(fmtLength(w.race_length)) + '</div>' : '')
-            + (extras.length ? '<div class="nc-meta">' + extras.map(esc).join(' · ') + '</div>' : '')
+            + (extras.length ? '<div class="nc-meta">' + extras.map(esc).join(', ') + '</div>' : '')
             + (attrs.cadence ? '<div class="nc-meta">' + esc(s.schedule_text) + '</div>' : '')
             + (attrs.cars ? '<div class="nc-cars">' + esc(carsBrief(seriesCars(s, w), 4)) + '</div>' : '')
-            + '<div class="nc-foot">Wk ' + w.week + ' of ' + s.week_count
-            + (note ? ' · <span class="nc-note">' + note + '</span>' : '') + '</div>'
+            + '<div class="nc-foot">Week ' + w.week + ' of ' + s.week_count
+            + (note ? '<span class="nc-note">' + note + '</span>' : '') + '</div>'
             + '</article>';
     }
 
@@ -342,7 +343,7 @@
             + (layout ? '<span class="wk-layout">' + esc(layout) + '</span>' : '')
             + (attrs.length ? '<span class="wk-length">' + esc(fmtLength(w.race_length)) + '</span>' : '')
             + (w.start_date !== rowStart ? '<span class="wk-from">From ' + fmtDay(w.start_date) + '</span>' : '')
-            + (extras.length ? '<span class="wk-meta">' + extras.map(esc).join(' · ') + '</span>' : '');
+            + (extras.length ? '<span class="wk-meta">' + extras.map(esc).join(', ') + '</span>' : '');
     }
 
     function seriesHeader(s, attrs) {
@@ -369,14 +370,14 @@
                     : '<td class="td-empty">—</td>';
             }).join('');
             return '<tr class="week-' + r.status + '">'
-                + '<td class="td-week">' + String(i + 1).padStart(2, '0') + '</td>'
+                + '<td class="td-week">' + (i + 1) + '</td>'
                 + '<td class="td-date">' + fmtShort(r.start) + rowFlag(r) + '</td>'
                 + cells + '</tr>';
         }).join('');
 
         return '<div class="sched-grid"><div class="schedule-scroll">'
             + '<table class="schedule-table">'
-            + '<thead><tr><th class="th-week" scope="col">Wk</th><th class="th-date" scope="col">Week of</th>' + head + '</tr></thead>'
+            + '<thead><tr><th class="th-week" scope="col">Week</th><th class="th-date" scope="col">Week of</th>' + head + '</tr></thead>'
             + '<tbody>' + body + '</tbody>'
             + '</table></div></div>';
     }
@@ -391,7 +392,7 @@
                     + '<span class="sl-body">' + weekBody(w, attrs, r.start) + '</span></li>';
             }).join('');
             return '<section class="sl-week week-' + r.status + '">'
-                + '<div class="sl-head"><span class="sl-num">Wk ' + String(i + 1).padStart(2, '0') + '</span>'
+                + '<div class="sl-head"><span class="sl-num">Week ' + (i + 1) + '</span>'
                 + '<span class="sl-dates">' + fmtRange(r.start, r.end) + '</span>' + rowFlag(r) + '</div>'
                 + (items ? '<ul class="sl-items">' + items + '</ul>' : '<p class="sl-none">No races</p>')
                 + '</section>';
@@ -404,7 +405,7 @@
         const selected = app.settings.series.map(function (k) { return season.byKey[k]; }).filter(Boolean);
 
         if (!selected.length) {
-            view.innerHTML = '<p class="sched-empty">No series selected — open <strong>Customise</strong> to pick some.</p>';
+            view.innerHTML = '<p class="sched-empty">No series selected. Open <strong>Customise</strong> to pick some.</p>';
             return;
         }
 
@@ -438,7 +439,7 @@
         }
 
         return '<div class="pop-series">' + licBadge(s, { licence: true })
-            + '<span>' + esc(shortName(s.name)) + ' · Wk ' + w.week + ' of ' + s.week_count + '</span></div>'
+            + '<span>' + esc(shortName(s.name)) + ', week ' + w.week + ' of ' + s.week_count + '</span></div>'
             + '<div class="pop-track">' + esc(w.track.full_name) + '</div>'
             + '<div class="pop-dates">' + fmtDay(w.start_date) + ' – ' + fmtDay(w.end_date) + '</div>'
             + '<div class="pop-divider"></div>'
@@ -569,7 +570,7 @@
         function syncSummary() {
             const n     = settings.series.filter(function (k) { return season.byKey[k]; }).length;
             const shown = ATTRS.filter(function (a) { return settings.attrs[a.key]; }).length;
-            summary.textContent = plural(n, 'series', 'series') + ' · ' + plural(shown, 'detail') + ' shown';
+            summary.textContent = plural(n, 'series', 'series') + ', ' + plural(shown, 'detail') + ' shown';
         }
 
         host.addEventListener('change', function (e) {
@@ -654,7 +655,7 @@
             .then(function (data) { startSchedule(root, data); })
             .catch(function (err) {
                 console.error('Failed to load iRacing schedule:', err);
-                root.innerHTML = '<p class="schedule-loading">Couldn’t load the schedule.</p>';
+                root.innerHTML = '<p class="schedule-loading">The schedule didn’t load. Refresh the page to try again.</p>';
             });
     }
 

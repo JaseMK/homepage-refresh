@@ -2,54 +2,31 @@
 layout: page.njk
 title: Projects
 navItem: projects
-breadcrumb: projects
-subtitle: personal software, experiments & physical builds
-pageCSS: /css/projects.css
 ---
+{%- macro projectRow(item) -%}
+<li class="row">
+    <div>
+        <h3 class="row-title">{% if item.url and item.url != '#' %}<a href="{{ item.url }}" rel="noopener">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
+        <p class="row-text">{{ item.description }}</p>
+    </div>
+    <div class="row-meta">
+        <span class="status{% if item.status == 'live' %} status--live{% endif %}">{{ item.status | capitalize }}</span>
+        <span>{{ item.year }}</span>
+        {% if item.stack %}<span>{{ item.stack }}</span>{% endif %}
+    </div>
+</li>
+{%- endmacro -%}
 
-<div class="page-content">
+<section class="block">
+    <h2 class="block-title">Software</h2>
+    <ul>
+        {% for item in personal_projects %}{% if item.type == 'software' %}{{ projectRow(item) }}{% endif %}{% endfor %}
+    </ul>
+</section>
 
-    <!-- Software -->
-    <section class="site-section">
-        <div class="site-section-header"><h2>Software</h2></div>
-        <div class="project-grid">
-            {% for item in personal_projects %}
-            {% if item.type == 'software' %}
-            <a href="{{ item.url }}" class="project-card" {% if item.url != '#' %}target="_blank" rel="noopener"{% endif %}>
-                <div class="pc-head">
-                    <span class="pc-name">{{ item.name }}</span>
-                    <span class="pc-status pc-status--{{ item.status | replace(' ', '') }}">{{ item.status }}</span>
-                </div>
-                <p class="pc-desc">{{ item.description }}</p>
-                <div class="pc-foot">
-                    {% if item.stack %}<span class="pc-stack">{{ item.stack }}</span>{% endif %}
-                    <span class="pc-year">{{ item.year }}</span>
-                </div>
-            </a>
-            {% endif %}
-            {% endfor %}
-        </div>
-    </section>
-
-    <!-- Builds -->
-    <section class="site-section">
-        <div class="site-section-header"><h2>Builds</h2></div>
-        <div class="project-grid">
-            {% for item in personal_projects %}
-            {% if item.type == 'physical' %}
-            <div class="project-card">
-                <div class="pc-head">
-                    <span class="pc-name">{{ item.name }}</span>
-                    <span class="pc-status pc-status--{{ item.status | replace(' ', '') }}">{{ item.status }}</span>
-                </div>
-                <p class="pc-desc">{{ item.description }}</p>
-                <div class="pc-foot">
-                    <span class="pc-year">{{ item.year }}</span>
-                </div>
-            </div>
-            {% endif %}
-            {% endfor %}
-        </div>
-    </section>
-
-</div>
+<section class="block">
+    <h2 class="block-title">Builds</h2>
+    <ul>
+        {% for item in personal_projects %}{% if item.type == 'physical' %}{{ projectRow(item) }}{% endif %}{% endfor %}
+    </ul>
+</section>

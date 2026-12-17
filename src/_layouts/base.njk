@@ -1,44 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if title %}{{ title }} — {{ site.title }}{% else %}{{ pageTitle if pageTitle else site.title }}{% endif %}</title>
+    <title>{% if title %}{{ title }}, {{ site.title }}{% else %}{{ pageTitle if pageTitle else site.title }}{% endif %}</title>
     <meta name="description" content="{{ pageDescription if pageDescription else site.description }}">
+    <meta name="theme-color" content="#FBFBF9">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ '/css/tokens.css' | url }}">
     <link rel="stylesheet" href="{{ '/css/base.css' | url }}">
     {% if pageCSS %}<link rel="stylesheet" href="{{ pageCSS | url }}">{% endif %}
 </head>
-<body>
+<body data-section="{{ navItem }}">
 
-<nav id="nav">
-    <a href="{{ '/' | url }}" class="nav-logo">Jason Carvalho</a>
-    <ul class="nav-tabs" id="navTabs">
-        <li><a href="{{ '/projects/' | url }}" {% if navItem == 'projects' %}class="active"{% endif %}>Projects</a></li>
-        <li><a href="{{ '/work/' | url }}" {% if navItem == 'work' %}class="active"{% endif %}>Work</a></li>
-        <li><a href="{{ '/photos/' | url }}" {% if navItem == 'photos' %}class="active"{% endif %}>Photos</a></li>
-        <li><a href="{{ '/sim-racing/' | url }}" {% if navItem == 'sim-racing' %}class="active"{% endif %}>Sim racing</a></li>
-    </ul>
-    <div class="nav-toggle" id="navToggle" role="button" tabindex="0" aria-label="Toggle menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="6"  x2="21" y2="6"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+        {% if navItem != 'home' %}
+        <a href="{{ '/' | url }}" class="brand">{{ site.title }}</a>
+        {% endif %}
+        <nav class="nav" aria-label="Sections">
+            <ul>
+                {% for s in site.sections %}
+                <li data-section="{{ s.key }}"><a href="{{ s.url | url }}"{% if navItem == s.key %} aria-current="page"{% endif %}>{{ s.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
     </div>
-</nav>
+</header>
 
+<main id="main">
 {{ content | safe }}
+</main>
 
-<footer>
-    <span>© {{ site.currentYear }} · jasoncarvalho.com</span>
-    <span>Eleventy · GitHub Pages</span>
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <span>© {{ site.currentYear }} {{ site.author }}</span>
+        <ul class="footer-links">
+            {% for l in site.links %}{% if l.label == 'Email' or l.label == 'GitHub' %}
+            <li><a href="{{ l.url }}"{% if l.url.startsWith('http') %} rel="noopener"{% endif %}>{{ l.label }}</a></li>
+            {% endif %}{% endfor %}
+        </ul>
+    </div>
 </footer>
 
-<script src="{{ '/js/nav.js' | url }}"></script>
 {% if pageJS %}<script src="{{ pageJS | url }}"></script>{% endif %}
 
 </body>

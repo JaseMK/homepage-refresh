@@ -16,6 +16,19 @@ module.exports = function (eleventyConfig) {
         String(value).padStart(length || 2, "0")
     );
 
+    // Look up a section from site.sections by key: {{ navItem | sectionFor(site.sections) }}
+    eleventyConfig.addFilter("sectionFor", (key, sections) =>
+        (sections || []).find((s) => s.key === key) || null
+    );
+
+    // "Carvalho, J., Daga, E., & Mulholland, P." with the site owner's name
+    // marked up. Escapes the text itself, so use it with | safe.
+    const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    eleventyConfig.addFilter("markAuthor", (authors, name) =>
+        escapeHTML(authors).replace(escapeHTML(name), (m) => `<span class="me">${m}</span>`)
+    );
+
     // --- Config ----------------------------------------------------------
     return {
         dir: {
