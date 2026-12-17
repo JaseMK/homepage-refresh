@@ -2,6 +2,12 @@ module.exports = {
     title:       "Jason Carvalho",
     author:      "Jason Carvalho",
     domain:      "jasoncarvalho.com",
+
+    // Host the built site is served from, for absolute URLs in link-preview
+    // tags. Paths get Eleventy's pathPrefix (/homepage-refresh/ on GitHub
+    // Pages) through the url filter. Change this if the site moves to its
+    // own domain.
+    url:         "https://jasemk.github.io",
     description: "Research software engineer in Milton Keynes, UK",
     currentYear: new Date().getFullYear(),
 

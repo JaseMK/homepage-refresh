@@ -36,7 +36,7 @@ figcaption {
 .gallery-more {
     margin-top: 48px;
     padding-top: 18px;
-    border-top: 3px solid var(--sec);
+    border-top: 2px solid var(--sec-mid);
 }
 
 @media (max-width: 640px) {

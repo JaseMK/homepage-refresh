@@ -6,19 +6,19 @@
 /* ---- Intro ---- */
 .intro {
     display: grid;
-    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-columns: 116px minmax(0, 1fr);
     align-items: end;
-    gap: 36px;
-    padding-block: 28px 48px;
+    gap: 32px;
+    padding-block: 12px 28px;
 }
 
+/* The drawing has no background of its own: it sits on the page */
 .intro-portrait {
-    width: 148px;
-    border-radius: 6px;
+    width: 116px;
 }
 
 .intro-name {
-    font-size: clamp(44px, 7.4vw, 76px);
+    font-size: clamp(44px, 6.6vw, 68px);
     font-weight: 700;
     font-stretch: 125%;
     letter-spacing: -0.028em;
@@ -26,7 +26,7 @@
 }
 
 .intro-role {
-    margin-top: 16px;
+    margin-top: 12px;
     font-size: 21px;
     line-height: 1.35;
 }
@@ -41,7 +41,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px 22px;
-    margin-top: 18px;
+    margin-top: 14px;
     font-weight: 500;
 }
 
@@ -54,9 +54,10 @@
 .band {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(170px, 1fr) minmax(0, 2.7fr);
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2.3fr);
+    align-items: start;
     gap: 10px 40px;
-    padding: 30px 36px 32px;
+    padding: 22px 32px;
     background: var(--sec);
     transition: background-color 140ms;
 }
@@ -96,20 +97,25 @@
 }
 
 .band-lead {
-    font-size: 17px;
+    max-width: 26ch;
+    margin-top: 6px;
+    font-size: 15px;
     line-height: 1.4;
-    padding-top: 6px;
+    color: var(--ink-soft);
 }
 
-.band-list { margin-top: 14px; }
-
+/* Contents start level with the section name */
 .band-list li {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 24px;
-    padding-block: 9px;
+    padding-block: 6px;
     border-top: 1px solid color-mix(in srgb, var(--sec-ink) 20%, transparent);
+}
+.band-list li:first-child {
+    padding-top: 6px;
+    border-top: 0;
 }
 
 .band-item {
@@ -125,21 +131,23 @@
     font-variant-numeric: tabular-nums;
 }
 
+.band-item--plain { font-weight: 400; }
+
 .band-note {
-    margin-top: 6px;
-    color: var(--ink-soft);
+    max-width: 52ch;
+    padding-top: 6px;
 }
 
 .band-thumbs {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-top: 16px;
+    padding-top: 4px;
 }
 
 .band-thumbs img {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: 4px;
 }
@@ -149,7 +157,7 @@
     .intro {
         grid-template-columns: 92px minmax(0, 1fr);
         gap: 0 20px;
-        padding-block: 16px 36px;
+        padding-block: 16px 32px;
     }
     .intro-portrait { width: 92px; }
     .intro-name { font-size: clamp(34px, 9.6vw, 44px); align-self: end; }
@@ -164,9 +172,12 @@
 
     .band {
         grid-template-columns: 1fr;
-        gap: 4px;
-        padding: 24px 20px 26px;
+        gap: 12px;
+        padding: 22px 20px 24px;
     }
     .band-name { font-size: 26px; }
-    .band-thumbs { grid-template-columns: repeat(2, 1fr); }
+    .band-lead { max-width: none; }
+    .band-list li:first-child { border-top: 1px solid color-mix(in srgb, var(--sec-ink) 20%, transparent); padding-top: 7px; }
+    .band-note { padding-top: 0; }
+    .band-thumbs { grid-template-columns: repeat(2, 1fr); padding-top: 0; }
 }

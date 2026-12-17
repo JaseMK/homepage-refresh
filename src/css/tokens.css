@@ -1,8 +1,9 @@
 /* ============================================================
    Design tokens — "Colour index"
-   Each section owns one pale highlighter colour (and a deep ink
-   of the same hue for small text on it). Colour marks where you
-   are: the nav swatch, the home page band and the page head.
+   Each section owns one pale highlighter colour, used for large
+   areas (home band, page head), plus two deeper tones of the same
+   hue: -mid for small marks (nav swatch, heading bars; at least
+   3:1 on paper) and -ink for small text (at least 4.5:1).
    ============================================================ */
 :root {
     --paper:     #FBFBF9;
@@ -10,24 +11,29 @@
     --ink-soft:  #5D646F;
     --rule:      #E2E4E0;
 
-    --projects:      #D5ECDF;
-    --projects-ink:  #2D6A4E;
-    --work:          #DFDEF5;
-    --work-ink:      #4A469C;
-    --photos:        #F6DEE3;
-    --photos-ink:    #973F56;
-    --sim-racing:    #F2E8B9;
-    --sim-racing-ink:#6D5A0E;
+    --projects:       #D5ECDF;
+    --projects-mid:   #5A9A78;
+    --projects-ink:   #2D6A4E;
+    --work:           #DFDEF5;
+    --work-mid:       #7D78CC;
+    --work-ink:       #4A469C;
+    --photos:         #F6DEE3;
+    --photos-mid:     #C96F86;
+    --photos-ink:     #973F56;
+    --sim-racing:     #F2E8B9;
+    --sim-racing-mid: #A68A1E;
+    --sim-racing-ink: #6D5A0E;
 
     --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --wrap: 1080px;
 
     /* Neutral until a section sets it */
     --sec:     var(--rule);
+    --sec-mid: var(--ink-soft);
     --sec-ink: var(--ink);
 }
 
-[data-section="projects"]   { --sec: var(--projects);   --sec-ink: var(--projects-ink); }
-[data-section="work"]       { --sec: var(--work);       --sec-ink: var(--work-ink); }
-[data-section="photos"]     { --sec: var(--photos);     --sec-ink: var(--photos-ink); }
-[data-section="sim-racing"] { --sec: var(--sim-racing); --sec-ink: var(--sim-racing-ink); }
+[data-section="projects"]   { --sec: var(--projects);   --sec-mid: var(--projects-mid);   --sec-ink: var(--projects-ink); }
+[data-section="work"]       { --sec: var(--work);       --sec-mid: var(--work-mid);       --sec-ink: var(--work-ink); }
+[data-section="photos"]     { --sec: var(--photos);     --sec-mid: var(--photos-mid);     --sec-ink: var(--photos-ink); }
+[data-section="sim-racing"] { --sec: var(--sim-racing); --sec-mid: var(--sim-racing-mid); --sec-ink: var(--sim-racing-ink); }

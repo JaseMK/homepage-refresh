@@ -283,6 +283,19 @@
     /*  RENDER — this week                                                  */
     /* ------------------------------------------------------------------ */
 
+    // Columns for the "this week" tiles on wide screens: the count of 3–5
+    // that leaves the fewest gaps in the last row (6 → 3 + 3, 8 → 4 + 4).
+    // Up to four series sit in one row.
+    function tileColumns(n) {
+        if (n <= 4) return 4;
+        let best = 4, bestGap = Infinity;
+        [4, 3, 5].forEach(function (c) {
+            const gap = (c - n % c) % c;
+            if (gap < bestGap) { best = c; bestGap = gap; }
+        });
+        return best;
+    }
+
     function renderNow(season, selected, rows, today, attrs) {
         const current = rows.find(function (r) { return r.status === 'current'; });
         let label, dates = '';
@@ -305,7 +318,7 @@
         return '<div class="sched-now">'
             + '<div class="now-head"><span class="now-label">' + label + '</span>'
             + (dates ? '<span class="now-dates">' + dates + '</span>' : '') + '</div>'
-            + '<div class="now-cards">' + cards + '</div>'
+            + '<div class="now-cards" style="--cols:' + tileColumns(selected.length) + '">' + cards + '</div>'
             + '</div>';
     }
 
