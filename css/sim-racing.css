@@ -30,25 +30,37 @@
 
 /* ---- Customise panel ---- */
 .sched-settings {
-    margin-bottom: 40px;
+    margin-bottom: 36px;
     border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: var(--paper);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition-property: box-shadow, border-color;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out);
+}
+.sched-settings[open] {
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--sec-ink) 24%, var(--rule));
 }
 
 .sched-settings summary {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 16px;
-    border-radius: 8px;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: 12px;
     cursor: pointer;
     list-style: none;
     user-select: none;
+    transition-property: background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
 }
 .sched-settings summary::-webkit-details-marker { display: none; }
-.sched-settings summary:hover { background: color-mix(in srgb, var(--sec) 35%, transparent); }
-.sched-settings[open] summary { border-radius: 8px 8px 0 0; }
+.sched-settings summary:hover { background: color-mix(in srgb, var(--sec) 34%, transparent); }
+.sched-settings[open] summary { border-radius: 12px 12px 0 0; }
 
 .ss-title { font-weight: 600; }
 
@@ -123,7 +135,7 @@
     padding: 6px 10px;
     border: 1px solid var(--rule);
     border-radius: 6px;
-    background: #fff;
+    background: var(--surface);
     font: inherit;
     font-size: 14px;
     color: var(--ink);
@@ -220,8 +232,8 @@
 .now-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 28px 24px;
-    margin-bottom: 56px;
+    gap: 16px;
+    margin-bottom: 48px;
 }
 
 /* Wide screens: the script picks a column count that fills rows evenly */
@@ -233,12 +245,28 @@
 .now-card {
     display: flex;
     flex-direction: column;
-    padding: 12px 2px 0;
+    min-width: 0;
+    padding: 13px 12px;
+    border-radius: 0 0 10px 10px;
     border-top: 3px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px rgb(35 39 45 / 0.05);
     cursor: pointer;
+    transition-property: transform, box-shadow, background-color;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
 }
 .now-card.is-live { border-top-color: var(--ink); }
-.now-card.is-empty { cursor: default; }
+.now-card.is-empty { cursor: default; opacity: 0.72; }
+
+.now-card:not(.is-empty):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md), inset 0 0 0 1px color-mix(in srgb, var(--sec-ink) 18%, transparent);
+    background: color-mix(in srgb, var(--sec) 18%, var(--surface));
+}
+.now-card:not(.is-empty):active {
+    transform: scale(0.985);
+}
 
 .now-card:hover .nc-track {
     text-decoration: underline;
@@ -246,7 +274,7 @@
     text-decoration-color: var(--sec-ink);
     text-underline-offset: 4px;
 }
-.now-card:focus-visible { outline-offset: 4px; }
+.now-card:focus-visible { outline-offset: 3px; }
 
 .nc-head {
     display: flex;
@@ -263,12 +291,13 @@
 }
 
 .nc-track {
-    font-size: 20px;
+    font-size: clamp(16px, 1.45vw, 18.5px);
     font-weight: 650;
-    font-stretch: 112%;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
+    font-stretch: 100%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
     text-wrap: balance;
+    overflow-wrap: break-word;
 }
 
 .nc-layout {
@@ -323,7 +352,7 @@
 .schedule-table thead tr { border-bottom: 2px solid var(--ink); }
 
 .schedule-table th {
-    padding: 0 10px 10px 0;
+    padding: 0 10px 10px 8px;
     text-align: left;
     vertical-align: bottom;
     font-weight: 400;
@@ -360,7 +389,7 @@
 .schedule-table tbody tr { border-bottom: 1px solid var(--rule); }
 
 .schedule-table td {
-    padding: 10px 10px 10px 0;
+    padding: 10px 10px 10px 8px;
     vertical-align: top;
 }
 
@@ -385,10 +414,12 @@
 }
 
 .td-track {
-    border-radius: 4px;
     cursor: pointer;
+    transition-property: background-color;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out);
 }
-.td-track:hover { background: color-mix(in srgb, var(--sec) 55%, var(--paper)); }
+.td-track:hover { background: color-mix(in srgb, var(--sec) 60%, var(--paper)); }
 .td-track:focus-visible,
 .sl-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
@@ -515,9 +546,9 @@
     max-width: min(340px, calc(100vw - 16px));
     padding: 14px 16px;
     border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 10px 30px rgb(35 39 45 / 0.12);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
     font-size: 14px;
     line-height: 1.45;
     color: var(--ink);
@@ -530,6 +561,7 @@
     gap: 7px;
     font-size: 13px;
     color: var(--ink-soft);
+    text-wrap: balance;
 }
 
 .pop-track {

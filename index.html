@@ -81,11 +81,10 @@
 
         <section class="band" data-section="projects">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/projects/">Personal Projects</a></h2>
+                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/projects/">Personal Projects<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">Personal software, experiments and physical builds.</p>
             </div>
             <ul class="band-list">
-                
                 
                 <li><span class="band-item">Diptych</span><span class="band-meta">Live, 2026</span></li>
                 
@@ -97,7 +96,7 @@
         </section>
         <section class="band" data-section="work">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/work/">Work Projects</a></h2>
+                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/work/">Work Projects<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">Tools and applications, research projects and publications.</p>
             </div>
             <ul class="band-list">
@@ -110,28 +109,45 @@
 
         <section class="band" data-section="photos">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/photos/">Photos</a></h2>
+                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/photos/">Photos<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">Sim racing screenshots and photography.</p>
             </div>
             <div class="band-thumbs">
                 
-                <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1009.jpg" alt="Corvette Z06 GT3 on track at Watkins Glen" width="800" height="450" loading="lazy">
+                <div class="band-thumb-wrap">
+                    <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1009.jpg" alt="Corvette Z06 GT3 on track at Watkins Glen" width="800" height="450" loading="eager">
+                </div>
                 
-                <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1011.jpg" alt="Corvette Z06 GT3 alone on track at Watkins Glen" width="800" height="450" loading="lazy">
+                <div class="band-thumb-wrap">
+                    <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1011.jpg" alt="Corvette Z06 GT3 alone on track at Watkins Glen" width="800" height="450" loading="eager">
+                </div>
                 
-                <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1013.jpg" alt="Ferrari 296 GT3 racing a Corvette Z06 at Watkins Glen" width="800" height="450" loading="lazy">
+                <div class="band-thumb-wrap">
+                    <img src="/homepage-refresh/img/sims/thumbs/2026-01-31-1013.jpg" alt="Ferrari 296 GT3 racing a Corvette Z06 at Watkins Glen" width="800" height="450" loading="eager">
+                </div>
                 
-                <img src="/homepage-refresh/img/sims/thumbs/2026-03-06-1424.jpg" alt="Hyundai Elantra N TCR at Donington Park" width="800" height="450" loading="lazy">
+                <div class="band-thumb-wrap">
+                    <img src="/homepage-refresh/img/sims/thumbs/2026-03-06-1424.jpg" alt="Hyundai Elantra N TCR at Donington Park" width="800" height="450" loading="eager">
+                </div>
                 
             </div>
         </section>
 
         <section class="band" data-section="sim-racing">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/sim-racing/">Sim racing</a></h2>
+                <h2 class="band-name"><a class="band-link" href="/homepage-refresh/sim-racing/">Sim racing<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">The iRacing schedule for 2027 Season 1, week by week.</p>
             </div>
-            <p class="band-note">Track, layout and race length for each series I race, with weather and cars when you hover or tap a race.</p>
+            
+            <ul class="band-list">
+                
+                <li><span class="band-item">Circuit des 24 Heures du Mans <span class="band-item--plain">— GTE Sprint Series</span></span><span class="band-meta">Wk 1/12, 45 min</span></li>
+                
+                <li><span class="band-item">Road America <span class="band-item--plain">— Proto-GT Challenge</span></span><span class="band-meta">Wk 1/12, 30 min</span></li>
+                
+                <li><span class="band-item band-item--plain">142 series across 258 tracks in 2027 S1</span></li>
+            </ul>
+            
         </section>
 
     </div>
@@ -152,6 +168,15 @@
 </footer>
 
 
+<script>
+(function () {
+    var hdr = document.querySelector('.site-header');
+    if (!hdr) return;
+    function sync() { hdr.classList.toggle('is-scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+})();
+</script>
 
 </body>
 </html>

@@ -1,24 +1,48 @@
 /* ============================================================
-   Work — research tags and the publications list
+   Work — research tag pills and publications margin column
    ============================================================ */
 .row-tags {
-    margin-top: 6px;
-    font-size: 14px;
-    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sec) 72%, transparent);
+    color: var(--sec-ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
 }
 
 /* Publications: year in a margin column, shown once per year */
+/* Bleed and inset divider as for .row in base.css */
 .pub {
+    --row-bleed: 12px;
     display: grid;
     grid-template-columns: 64px minmax(0, 1fr);
     gap: 0 24px;
     padding-block: 18px;
-    border-bottom: 1px solid var(--rule);
+    margin-inline: calc(-1 * var(--row-bleed));
+    padding-inline: var(--row-bleed);
+    border-radius: 10px;
+    background: linear-gradient(var(--rule), var(--rule)) no-repeat center bottom / calc(100% - 2 * var(--row-bleed)) 1px;
+    transition-property: background-color;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+}
+.pub:hover {
+    background-color: color-mix(in srgb, var(--sec) 26%, transparent);
 }
 
 .pub-year {
     padding-top: 1px;
-    font-weight: 600;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
     color: var(--sec-ink);
 }
@@ -45,7 +69,10 @@
 }
 
 @media (max-width: 560px) {
-    .pub { grid-template-columns: 1fr; }
+    .pub {
+        --row-bleed: 8px;
+        grid-template-columns: 1fr;
+    }
     .pub-year:empty { display: none; }
     .pub--year .pub-year { margin-bottom: 4px; }
 }

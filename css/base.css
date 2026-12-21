@@ -51,7 +51,7 @@ ul { list-style: none; }
     position: absolute;
     left: 12px;
     top: -48px;
-    z-index: 10;
+    z-index: 60;
     padding: 8px 12px;
     background: var(--ink);
     color: var(--paper);
@@ -63,31 +63,70 @@ ul { list-style: none; }
 .text-link {
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
     text-underline-offset: 3px;
+    transition-property: text-decoration-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
 }
 .text-link:hover { text-decoration-color: currentColor; }
 
+/* Subtle staged enter animations. enter-fade is for anything that may hold
+   position: fixed descendants; enter-up (with a transform) for the rest. */
+@keyframes enter-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes enter-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
 /* ============================================================
-   Header and nav
+   Header and nav (sticky translucent paper bar)
    ============================================================ */
-.site-header { padding-block: 18px; }
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding-block: 12px;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition-property: border-color, box-shadow;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out);
+}
+
+.site-header.is-scrolled {
+    border-bottom-color: var(--rule);
+    box-shadow: 0 1px 0 rgb(35 39 45 / 0.02);
+}
 
 .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 32px;
+    gap: 8px 32px;
 }
 
 .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     font-size: 18px;
     font-weight: 650;
     font-stretch: 125%;
     letter-spacing: -0.012em;
     text-decoration: none;
+    transition-property: transform, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out);
 }
+.brand:hover { opacity: 0.78; }
+.brand:active { transform: scale(0.96); }
 
 /* Home has no brand: the name is the page heading, so the nav sits right */
 .nav:only-child { margin-left: auto; }
@@ -103,31 +142,40 @@ ul { list-style: none; }
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 15px;
+    min-height: 38px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 14.5px;
     font-weight: 500;
     color: var(--ink-soft);
     text-decoration: none;
-    transition: background-color 120ms, color 120ms;
+    transition-property: background-color, color, transform;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out);
 }
+.nav a:active { transform: scale(0.96); }
 
 .nav a::before {
     content: '';
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 3px;
     background: var(--sec-mid);
+    transition-property: transform, background-color;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
 }
 
 .nav a:hover {
     color: var(--ink);
-    background: color-mix(in srgb, var(--sec) 55%, transparent);
+    background: color-mix(in srgb, var(--sec) 58%, transparent);
 }
+.nav a:hover::before { transform: scale(1.15); }
 
 .nav a[aria-current="page"] {
     color: var(--ink);
     background: var(--sec);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec-ink) 14%, transparent);
 }
 .nav a[aria-current="page"]::before { background: var(--sec-ink); }
 
@@ -143,41 +191,58 @@ ul { list-style: none; }
 .footer-inner {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px 24px;
-    padding-block: 22px;
+    padding-block: 20px;
 }
 
 .footer-links { display: flex; gap: 20px; }
 
 .footer-links a {
     text-decoration: none;
+    transition-property: color;
+    transition-duration: 140ms;
 }
 .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ============================================================
    Section page head — a band in the section's colour
    ============================================================ */
-.page-head { background: var(--sec); }
+.page-head {
+    background: var(--sec);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--sec-ink) 12%, transparent);
+}
 
-.page-head .wrap { padding-block: 44px 40px; }
+.page-head .wrap {
+    padding-block: 42px 38px;
+    animation: enter-up 0.36s var(--ease-out) both;
+}
 
 .page-title {
-    font-size: clamp(36px, 6vw, 56px);
+    font-size: clamp(34px, 5.5vw, 54px);
     font-weight: 650;
     font-stretch: 125%;
     letter-spacing: -0.018em;
-    line-height: 1.02;
+    line-height: 1.04;
+    text-wrap: balance;
 }
 
 .page-lead {
-    max-width: 48ch;
-    margin-top: 12px;
-    font-size: 18px;
+    max-width: 50ch;
+    margin-top: 10px;
+    font-size: 17px;
     line-height: 1.45;
+    color: color-mix(in srgb, var(--ink) 80%, var(--sec-ink));
+    text-wrap: pretty;
 }
 
-.page-body { padding-block: 48px 80px; }
+.page-body {
+    padding-block: 44px 76px;
+    /* Opacity only so descendants using position: fixed (lightbox, popovers)
+       aren't trapped inside a transformed containing block */
+    animation: enter-fade 0.36s var(--ease-out) 40ms both;
+}
 
 /* ============================================================
    Blocks and rows — the list pattern used on Projects and Work
@@ -187,10 +252,10 @@ ul { list-style: none; }
 .block-title {
     display: flex;
     align-items: baseline;
-    gap: 12px;
+    gap: 10px;
     padding-bottom: 10px;
     border-bottom: 2px solid var(--sec-mid);
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 600;
     font-stretch: 125%;
     letter-spacing: -0.01em;
@@ -198,20 +263,37 @@ ul { list-style: none; }
 }
 
 .block-count {
-    font-size: 15px;
-    font-weight: 400;
+    font-size: 14px;
+    font-weight: 500;
     font-stretch: 100%;
     letter-spacing: 0;
-    color: var(--ink-soft);
+    color: var(--sec-ink);
+    background: color-mix(in srgb, var(--sec) 72%, transparent);
+    padding: 1px 8px;
+    border-radius: 999px;
     font-variant-numeric: tabular-nums;
 }
 
+/* Rows reach --row-bleed into the margin so the hover wash has room around
+   the text. The divider is a background inset by the same amount, so it
+   lines up with the block title's rule and stays straight at the rounded
+   corners. .pub on Work uses the same pattern. */
 .row {
+    --row-bleed: 12px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 40px;
+    gap: 6px 40px;
     padding-block: 18px;
-    border-bottom: 1px solid var(--rule);
+    margin-inline: calc(-1 * var(--row-bleed));
+    padding-inline: var(--row-bleed);
+    border-radius: 10px;
+    background: linear-gradient(var(--rule), var(--rule)) no-repeat center bottom / calc(100% - 2 * var(--row-bleed)) 1px;
+    transition-property: background-color;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+}
+.row:hover {
+    background-color: color-mix(in srgb, var(--sec) 26%, transparent);
 }
 
 .row-title {
@@ -221,24 +303,43 @@ ul { list-style: none; }
     text-wrap: balance;
 }
 
-.row-title a { text-decoration: none; }
+.row-title a {
+    text-decoration: none;
+    transition-property: color;
+    transition-duration: 140ms;
+}
+.row-title a::after {
+    content: ' ↗';
+    font-size: 0.82em;
+    font-weight: 400;
+    color: var(--sec-ink);
+    opacity: 0.65;
+    display: inline-block;
+    transition-property: transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out);
+}
 .row-title a:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-decoration-color: var(--sec-ink);
     text-underline-offset: 4px;
 }
+.row-title a:hover::after {
+    opacity: 1;
+    transform: translate(2px, -2px);
+}
 
 .row-text {
     max-width: 64ch;
-    margin-top: 4px;
+    margin-top: 5px;
     color: var(--ink-soft);
     text-wrap: pretty;
 }
 
 .row-links {
-    margin-top: 6px;
-    font-size: 15px;
+    margin-top: 7px;
+    font-size: 14.5px;
 }
 
 .row-meta {
@@ -249,7 +350,7 @@ ul { list-style: none; }
     font-variant-numeric: tabular-nums;
 }
 
-.row-meta > * { display: block; }
+.row-meta > * { display: block; line-height: 1.5; }
 
 .status { color: var(--ink); font-weight: 500; }
 .status--live::before {
@@ -257,35 +358,42 @@ ul { list-style: none; }
     display: inline-block;
     width: 7px;
     height: 7px;
-    margin-right: 7px;
+    margin-right: 8px;
     border-radius: 50%;
     background: var(--sec-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sec-mid) 28%, transparent);
     vertical-align: 0.08em;
 }
 
 /* On a phone the four sections sit two by two: no menu button needed */
 @media (max-width: 560px) {
-    .site-header { padding-block: 12px; }
+    .site-header { padding-block: 10px; }
     .nav { flex: 1; }
     .nav ul {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 2px 12px;
+        gap: 2px 8px;
         margin-inline: -7px;
     }
     .nav a {
+        min-height: 40px;
         gap: 6px;
-        padding: 6px 7px;
+        padding: 6px 8px;
+        font-size: 14px;
         white-space: nowrap;
     }
     .nav a::before { width: 8px; height: 8px; border-radius: 2px; }
 }
 
 @media (max-width: 640px) {
-    .row { grid-template-columns: 1fr; }
+    .row {
+        --row-bleed: 8px;
+        grid-template-columns: 1fr;
+    }
     .row-meta {
         display: flex;
-        gap: 14px;
+        flex-wrap: wrap;
+        gap: 4px 14px;
         text-align: left;
         margin-top: 6px;
     }

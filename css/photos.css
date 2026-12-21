@@ -1,5 +1,5 @@
 /* ============================================================
-   Photos — two-up gallery with captions, and the lightbox
+   Photos — two-up gallery with crisp inset outlines & lightbox
    ============================================================ */
 .gallery {
     display: grid;
@@ -12,24 +12,39 @@
     width: 100%;
     padding: 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: 10px;
     overflow: hidden;
     background: var(--rule);
+    outline: 1px solid var(--img-outline);
+    outline-offset: -1px;
     cursor: zoom-in;
+    box-shadow: var(--shadow-sm);
+    transition-property: transform, box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+}
+
+.photo:hover {
+    box-shadow: var(--shadow-md);
+}
+.photo:active {
+    transform: scale(0.985);
 }
 
 .photo img {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    transition: opacity 140ms;
+    transition-property: transform;
+    transition-duration: 320ms;
+    transition-timing-function: var(--ease-out);
 }
 
-.photo:hover img { opacity: 0.9; }
+.photo:hover img { transform: scale(1.025); }
 
 figcaption {
     margin-top: 10px;
-    font-size: 15px;
+    font-size: 14.5px;
     color: var(--ink-soft);
 }
 
@@ -37,6 +52,7 @@ figcaption {
     margin-top: 48px;
     padding-top: 18px;
     border-top: 2px solid var(--sec-mid);
+    color: var(--ink-soft);
 }
 
 @media (max-width: 640px) {
@@ -51,56 +67,118 @@ figcaption {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    /* Hide only after the fade out... */
-    transition: opacity 180ms ease, visibility 0s 180ms;
+    transition-property: opacity, visibility;
+    transition-duration: 200ms, 0s;
+    transition-delay: 0s, 200ms;
+    transition-timing-function: var(--ease-out), linear;
 }
 
 .lightbox.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    /* ...but show at once, so the close button can take focus */
-    transition: opacity 180ms ease, visibility 0s;
+    transition-delay: 0s, 0s;
 }
 
 .lightbox-backdrop {
     position: absolute;
     inset: 0;
-    background: rgb(35 39 45 / 0.9);
+    background: rgb(25 28 33 / 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
 .lightbox-frame {
     position: relative;
-    max-width: min(1400px, 100%);
+    max-width: min(1360px, 100%);
+    transform: translateY(8px) scale(0.985);
+    transition-property: transform, opacity;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-out);
+}
+.lightbox.open .lightbox-frame {
+    transform: translateY(0) scale(1);
 }
 
 .lightbox-img {
     max-width: 100%;
-    max-height: calc(100vh - 120px);
-    border-radius: 4px;
+    max-height: calc(100vh - 132px);
+    border-radius: 6px;
+    outline: 1px solid rgb(255 255 255 / 0.12);
+    outline-offset: -1px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+    transition-property: opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
 }
 
-.lightbox-caption {
-    margin-top: 12px;
+/* The next photo is still loading: dim the current one, after a short delay
+   so photos that load at once never flicker */
+.lightbox.is-loading .lightbox-img {
+    opacity: 0.55;
+    transition-delay: 150ms;
+}
+
+.lightbox-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
     color: var(--paper);
     text-align: center;
+    font-size: 14.5px;
 }
 
-.lightbox-close {
+.lightbox-counter {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    color: rgb(251 251 249 / 0.65);
+}
+
+.lightbox-close,
+.lightbox-nav {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    z-index: 2;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgb(255 255 255 / 0.16);
     border-radius: 50%;
-    background: var(--paper);
+    background: rgb(251 251 249 / 0.94);
     color: var(--ink);
     cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition-property: transform, background-color, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out);
+}
+.lightbox-close:hover,
+.lightbox-nav:hover { background: var(--surface); }
+.lightbox-close:active,
+.lightbox-nav:active { transform: scale(0.94); }
+
+.lightbox-close {
+    top: 16px;
+    right: 16px;
+}
+
+.lightbox-nav {
+    top: 50%;
+    margin-top: -21px;
+}
+.lightbox-nav--prev { left: 16px; }
+.lightbox-nav--next { right: 16px; }
+
+@media (max-width: 640px) {
+    .lightbox-nav {
+        top: auto;
+        bottom: 16px;
+        margin-top: 0;
+    }
 }

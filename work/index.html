@@ -110,7 +110,7 @@
             <div>
                 <h3 class="row-title">Placeholder Research Project Title One</h3>
                 <p class="row-text">A brief description of this research project. This investigates an important question and uses novel methodology to approach the problem in a new way.</p>
-                <p class="row-tags">KeywordA, KeywordB, MethodC</p>
+                <p class="row-tags"><span class="tag-pill">KeywordA</span><span class="tag-pill">KeywordB</span><span class="tag-pill">MethodC</span></p>
             </div>
             <div class="row-meta"><span>2024</span></div>
         </li>
@@ -119,7 +119,7 @@
             <div>
                 <h3 class="row-title">Placeholder Research Project Title Two</h3>
                 <p class="row-text">Description of a completed project. Contributed new findings to the literature and was conducted in collaboration with partners at other institutions.</p>
-                <p class="row-tags">MethodX, TopicY</p>
+                <p class="row-tags"><span class="tag-pill">MethodX</span><span class="tag-pill">TopicY</span></p>
             </div>
             <div class="row-meta"><span>2023</span></div>
         </li>
@@ -128,7 +128,7 @@
             <div>
                 <h3 class="row-title">Placeholder Research Project Title Three</h3>
                 <p class="row-text">An earlier project that formed the basis for subsequent research. Results were disseminated through conferences and peer-reviewed publications.</p>
-                <p class="row-tags">AreaZ, ToolA, ThemeB</p>
+                <p class="row-tags"><span class="tag-pill">AreaZ</span><span class="tag-pill">ToolA</span><span class="tag-pill">ThemeB</span></p>
             </div>
             <div class="row-meta"><span>2022</span></div>
         </li>
@@ -232,6 +232,15 @@
 </footer>
 
 
+<script>
+(function () {
+    var hdr = document.querySelector('.site-header');
+    if (!hdr) return;
+    function sync() { hdr.classList.toggle('is-scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+})();
+</script>
 
 </body>
 </html>

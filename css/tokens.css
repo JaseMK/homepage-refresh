@@ -1,5 +1,5 @@
 /* ============================================================
-   Design tokens — "Colour index"
+   Design tokens — "Colour index" (Polished)
    Each section owns one pale highlighter colour, used for large
    areas (home band, page head), plus two deeper tones of the same
    hue: -mid for small marks (nav swatch, heading bars; at least
@@ -7,22 +7,37 @@
    ============================================================ */
 :root {
     --paper:     #FBFBF9;
+    --surface:   #FFFFFF;
     --ink:       #23272D;
-    --ink-soft:  #5D646F;
+    --ink-soft:  #565D67;
     --rule:      #E2E4E0;
+    --img-outline: rgb(0 0 0 / 0.1);
 
     --projects:       #D5ECDF;
-    --projects-mid:   #5A9A78;
-    --projects-ink:   #2D6A4E;
+    --projects-mid:   #539472;
+    --projects-ink:   #286147;
     --work:           #DFDEF5;
-    --work-mid:       #7D78CC;
-    --work-ink:       #4A469C;
+    --work-mid:       #736EC2;
+    --work-ink:       #433F94;
     --photos:         #F6DEE3;
-    --photos-mid:     #C96F86;
-    --photos-ink:     #973F56;
+    --photos-mid:     #C2667D;
+    --photos-ink:     #8F394F;
     --sim-racing:     #F2E8B9;
-    --sim-racing-mid: #A68A1E;
-    --sim-racing-ink: #6D5A0E;
+    --sim-racing-mid: #9E831B;
+    --sim-racing-ink: #64530C;
+
+    /* Natural ink-tinted layered shadows */
+    --shadow-sm:
+        0 1px 2px rgb(35 39 45 / 0.04),
+        0 2px 6px rgb(35 39 45 / 0.03);
+    --shadow-md:
+        0 2px 4px rgb(35 39 45 / 0.05),
+        0 8px 20px rgb(35 39 45 / 0.06);
+    --shadow-pop:
+        0 2px 6px rgb(35 39 45 / 0.08),
+        0 16px 36px rgb(35 39 45 / 0.14);
+
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
     --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --wrap: 1080px;

@@ -14,14 +14,14 @@
 
     const STORE_KEY = 'iracing-schedule';
 
-    // Season-agnostic series keys (see seriesKey) so picks survive a new season
-    const DEFAULT_SERIES = [
-        'gte-sprint-series',
-        'proto-gt-challenge',
-        'gt4-falken-tyre-challenge',
-        'imsa-michelin-pilot-challenge',
-        'imsa-sportscar-endurance-challenge',
-    ];
+    // Season-agnostic series keys (see seriesKey) shown until someone picks
+    // their own. The list lives in src/_data/site.js (iracingDefaultSeries),
+    // which the home page's preview reads too; the page passes it in.
+    function defaultSeries() {
+        const root = document.getElementById('schedule-app');
+        const list = root && root.dataset.defaultSeries;
+        return list ? list.split(' ').filter(Boolean) : [];
+    }
 
     // Optional details, toggled from the settings panel
     const ATTRS = [
@@ -213,7 +213,7 @@
     function defaultSettings() {
         const attrs = {};
         ATTRS.forEach(function (a) { attrs[a.key] = !!a.on; });
-        return { series: DEFAULT_SERIES.slice(), customSeries: false, attrs: attrs };
+        return { series: defaultSeries(), customSeries: false, attrs: attrs };
     }
 
     function loadSettings() {
@@ -221,7 +221,7 @@
         try {
             const stored = JSON.parse(localStorage.getItem(STORE_KEY));
             // Stored series only win once someone has picked their own, so a
-            // change to DEFAULT_SERIES reaches everyone else
+            // change to the default series reaches everyone else
             if (stored && stored.customSeries && Array.isArray(stored.series)) {
                 settings.series = stored.series;
                 settings.customSeries = true;

@@ -146,6 +146,15 @@
 </footer>
 
 
+<script>
+(function () {
+    var hdr = document.querySelector('.site-header');
+    if (!hdr) return;
+    function sync() { hdr.classList.toggle('is-scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+})();
+</script>
 
 </body>
 </html>

@@ -62,13 +62,9 @@
 
 <div class="wrap page-body">
 
-<div id="schedule-app" data-json="/homepage-refresh/data/iracing/2027S1.json">
+<div id="schedule-app" data-json="/homepage-refresh/data/iracing/2027S1.json" data-default-series="gte-sprint-series proto-gt-challenge gt4-falken-tyre-challenge imsa-michelin-pilot-challenge imsa-sportscar-endurance-challenge">
     <p class="schedule-loading">Loading the schedule…</p>
 </div>
-
-
-
-
 
 </div>
 
@@ -86,6 +82,15 @@
 </footer>
 
 <script src="/homepage-refresh/js/sim-racing.js"></script>
+<script>
+(function () {
+    var hdr = document.querySelector('.site-header');
+    if (!hdr) return;
+    function sync() { hdr.classList.toggle('is-scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+})();
+</script>
 
 </body>
 </html>
