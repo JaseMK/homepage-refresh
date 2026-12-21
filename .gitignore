@@ -4,3 +4,6 @@ _site/
 *.log
 npm-debug.log*
 .claude/
+*.swp
+*.swo
+.*.sw?

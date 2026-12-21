@@ -31,7 +31,7 @@ pageCSS: /css/work.css
             <div>
                 <h3 class="row-title">{{ item.title }}</h3>
                 <p class="row-text">{{ item.description }}</p>
-                {% if item.tags %}<p class="row-tags">{{ item.tags | join(', ') }}</p>{% endif %}
+                {% if item.tags %}<p class="row-tags">{% for t in item.tags %}<span class="tag-pill">{{ t }}</span>{% endfor %}</p>{% endif %}
             </div>
             <div class="row-meta"><span>{{ item.year }}</span></div>
         </li>

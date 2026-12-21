@@ -31,11 +31,10 @@ pageCSS: /css/home.css
 
         <section class="band" data-section="projects">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="{{ projects.url | url }}">{{ projects.label }}</a></h2>
+                <h2 class="band-name"><a class="band-link" href="{{ projects.url | url }}">{{ projects.label }}<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">{{ projects.lead }}</p>
             </div>
             <ul class="band-list">
-                {# The first three only, so all four strips fit on a laptop screen #}
                 {% for p in personal_projects %}{% if loop.index <= 3 %}
                 <li><span class="band-item">{{ p.name }}</span><span class="band-meta">{{ p.status | capitalize }}, {{ p.year }}</span></li>
                 {% endif %}{% endfor %}
@@ -47,7 +46,7 @@ pageCSS: /css/home.css
         {%- set nPubs = publications | length %}
         <section class="band" data-section="work">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="{{ work.url | url }}">{{ work.label }}</a></h2>
+                <h2 class="band-name"><a class="band-link" href="{{ work.url | url }}">{{ work.label }}<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">{{ work.lead }}</p>
             </div>
             <ul class="band-list">
@@ -60,22 +59,33 @@ pageCSS: /css/home.css
 
         <section class="band" data-section="photos">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="{{ photosS.url | url }}">{{ photosS.label }}</a></h2>
+                <h2 class="band-name"><a class="band-link" href="{{ photosS.url | url }}">{{ photosS.label }}<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">{{ photosS.lead }}</p>
             </div>
             <div class="band-thumbs">
                 {% for p in photos %}
-                <img src="{{ p.thumb | url }}" alt="{{ p.alt }}" width="800" height="450" loading="lazy">
+                <div class="band-thumb-wrap">
+                    <img src="{{ p.thumb | url }}" alt="{{ p.alt }}" width="800" height="450" loading="eager">
+                </div>
                 {% endfor %}
             </div>
         </section>
 
         <section class="band" data-section="sim-racing">
             <div class="band-head">
-                <h2 class="band-name"><a class="band-link" href="{{ sim.url | url }}">{{ sim.label }}</a></h2>
+                <h2 class="band-name"><a class="band-link" href="{{ sim.url | url }}">{{ sim.label }}<span class="band-arrow" aria-hidden="true">→</span></a></h2>
                 <p class="band-lead">{{ sim.lead }}</p>
             </div>
-            <p class="band-note">Track, layout and race length for each series I race, with weather and cars when you hover or tap a race.</p>
+            {% if iracingSummary %}
+            <ul class="band-list">
+                {% for f in iracingSummary.featured %}
+                <li><span class="band-item">{{ f.track }} <span class="band-item--plain">— {{ f.series }}</span></span><span class="band-meta">Wk {{ f.week }}/{{ f.weekCount }}{% if f.length %}, {{ f.length }}{% endif %}</span></li>
+                {% endfor %}
+                <li><span class="band-item band-item--plain">{{ iracingSummary.seriesCount }} series across {{ iracingSummary.trackCount }} tracks in {{ iracingSummary.label }}</span></li>
+            </ul>
+            {% else %}
+            <p class="band-item band-item--plain">Track, layout and race length for each series I race, with weather and cars when you hover or tap a race.</p>
+            {% endif %}
         </section>
 
     </div>

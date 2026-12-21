@@ -36,4 +36,15 @@ module.exports = {
 
     // Current iRacing season file in src/data/iracing/
     iracingSeason: "2027S1",
+
+    // Series the Sim racing page shows until a visitor picks their own; the
+    // home page previews the first two. Season-agnostic keys (no year or
+    // season number) so they survive a new season.
+    iracingDefaultSeries: [
+        "gte-sprint-series",
+        "proto-gt-challenge",
+        "gt4-falken-tyre-challenge",
+        "imsa-michelin-pilot-challenge",
+        "imsa-sportscar-endurance-challenge",
+    ],
 };

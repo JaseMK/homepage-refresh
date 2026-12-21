@@ -3,6 +3,12 @@ name: Build and Deploy
 on:
   push:
     branches: [main]
+  # The home page's sim racing preview picks this week's races at build
+  # time. iRacing weeks start on Tuesday at 00:00 UTC, so rebuild just after.
+  schedule:
+    - cron: "30 0 * * 2"
+  # Lets you rebuild by hand from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: write
